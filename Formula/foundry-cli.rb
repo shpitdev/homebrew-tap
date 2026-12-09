@@ -65,22 +65,22 @@ end
 class FoundryCli < Formula
   desc "Foundry DevOps automation CLI"
   homepage "https://github.com/shpitdev/foundry-cli"
-  version "0.2.20"
+  version "0.2.21"
   license :cannot_represent
 
   on_macos do
     on_arm do
-      url "https://api.github.com/repos/shpitdev/foundry-cli/releases/assets/857073505",
+      url "https://api.github.com/repos/shpitdev/foundry-cli/releases/assets/857587362",
           using: FoundryCliGitHubReleaseDownloadStrategy,
-          resolved_basename: "foundry-cli_0.2.20_darwin_arm64.tar.gz"
-      sha256 "15e2be0f52d98d3fa35dc44eb373063eed7451d4805dddd8bb3fdc7454cf2f28"
+          resolved_basename: "foundry-cli_0.2.21_darwin_arm64.tar.gz"
+      sha256 "a9d62b983838689bf4cbd63ab24d9e307a9504477d2f807b4d2a12c7c861296e"
     end
 
     on_intel do
-      url "https://api.github.com/repos/shpitdev/foundry-cli/releases/assets/857073522",
+      url "https://api.github.com/repos/shpitdev/foundry-cli/releases/assets/857587499",
           using: FoundryCliGitHubReleaseDownloadStrategy,
-          resolved_basename: "foundry-cli_0.2.20_darwin_amd64.tar.gz"
-      sha256 "1fab376dcf2f29b40cc8c9360643cdce100f5bcc9b75009df80675d859ae94dd"
+          resolved_basename: "foundry-cli_0.2.21_darwin_amd64.tar.gz"
+      sha256 "a8891df71bc5fa2a77cd6f0b3863ef1006605fe8e5d253ae7961fb69a3309463"
     end
   end
 
