@@ -55,10 +55,23 @@ tmpdir="$(mktemp -d)"
 trap 'rm -rf "${tmpdir}"' EXIT
 
 cp -a "${repo_root}/." "${tmpdir}/repo"
+# With formula names, regenerate only those; with none, regenerate every formula.
 (
   cd "${tmpdir}/repo"
-  ./scripts/update-formulae.sh auto
-  FOUNDRY_CLI_RELEASE_TAG="v${expected_foundry_version}" ./scripts/update-foundry-cli.sh --optional
+  if (($# == 0)); then
+    ./scripts/update-formulae.sh auto
+    set -- foundry-cli
+  fi
+  for formula in "$@"; do
+    case "${formula}" in
+      foundry-cli)
+        FOUNDRY_CLI_RELEASE_TAG="v${expected_foundry_version}" ./scripts/update-foundry-cli.sh
+        ;;
+      *)
+        ./scripts/update-formulae.sh "${formula}"
+        ;;
+    esac
+  done
 )
 
 diff -ru "${repo_root}/Formula" "${tmpdir}/repo/Formula"
@@ -68,3 +81,4 @@ diff -u "${repo_root}/scripts/validate-formulae.sh" "${tmpdir}/repo/scripts/vali
 "${repo_root}/scripts/test-update-tabex.sh"
 
 "${repo_root}/scripts/bump-foundry-cli-release.test.sh"
+"${repo_root}/scripts/changed-formulae.test.sh"

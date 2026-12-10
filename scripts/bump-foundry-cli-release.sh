@@ -10,7 +10,7 @@ version="${tag#v}"
 candidate_paths=(Formula/foundry-cli.rb scripts/validate-formulae.sh)
 read_version() { sed -n 's/^  version "\([^"]*\)"$/\1/p' Formula/foundry-cli.rb; }
 update_candidate() { ./scripts/update-foundry-cli.sh; }
-validate_candidate() { ./scripts/validate-formulae.sh; }
+validate_candidate() { ./scripts/validate-formulae.sh foundry-cli; }
 
 # No secrets are printed; fail before pushing if the existing token is read-only.
 gh api "repos/${GITHUB_REPOSITORY:?}" --jq '.permissions.push' | grep -qx true
