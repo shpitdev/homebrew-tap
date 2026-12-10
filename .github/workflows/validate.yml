@@ -21,9 +21,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          # The pull request merge commit and its first parent, the base branch.
+          fetch-depth: 2
 
       - name: Install validation dependencies
         run: sudo apt-get update && sudo apt-get install --yes jq ruby
 
       - name: Validate formulae
-        run: ./scripts/validate-formulae.sh
+        run: |
+          # A pull request that changes only formulae validates those; anything else validates every formula.
+          formulae=()
+          if [[ "${GITHUB_EVENT_NAME}" == pull_request ]]; then
+            mapfile -t formulae < <(./scripts/changed-formulae.sh HEAD^1)
+          fi
+          echo "Validating: ${formulae[*]:-every formula}"
+          ./scripts/validate-formulae.sh "${formulae[@]}"
