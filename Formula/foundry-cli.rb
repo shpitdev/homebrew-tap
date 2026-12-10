@@ -67,6 +67,9 @@ class FoundryCli < Formula
   homepage "https://github.com/shpitdev/foundry-cli"
   version "0.2.22"
   license :cannot_represent
+  revision 1
+
+  depends_on "node"
 
   on_macos do
     on_arm do
@@ -87,17 +90,18 @@ class FoundryCli < Formula
   def install
     libexec.install Dir["*"]
     go = libexec/"bin/foundry-cli-go"
+    ts = libexec/"bin/foundry-cli-ts"
     FileUtils.mv libexec/"foundry-cli", go
-    bin.install_symlink go, libexec/"bin/foundry-cli-ts"
-    bin.install_symlink go => "foundry-cli"
-    bin.install_symlink go => "fcli"
+    bin.install_symlink go, ts
+    bin.install_symlink ts => "foundry-cli"
+    bin.install_symlink ts => "fcli"
   end
 
   def caveats
     <<~EOS
       Package-manager installs do not edit your shell config.
-      foundry-cli and fcli run Go. Use install.sh --alias ts for a standalone install with TypeScript as the default.
-      foundry-cli-ts and foundry-cli superrepo need Node.js 24.15 or later on PATH.
+      foundry-cli and fcli run foundry-cli-ts, the TypeScript CLI, which needs Node.js 24.15 or later.
+      The Go CLI is installed beside it as foundry-cli-go.
 
       To add shell completion in zsh:
         printf '\nsource <(foundry-cli completion --code zsh)\n' >> ~/.zshrc
@@ -108,13 +112,9 @@ class FoundryCli < Formula
   end
 
   test do
-    %w[foundry-cli-go foundry-cli fcli].each do |name|
-      assert_match version.to_s, shell_output("#{bin}/#{name} version")
-    end
-
-    # Node is optional; test the TypeScript executable only when it is on PATH.
-    if which("node")
-      assert_match(/\d+\.\d+\.\d+/, shell_output("#{bin}/foundry-cli-ts version"))
+    assert_match version.to_s, shell_output("#{bin}/foundry-cli-go version")
+    %w[foundry-cli-ts foundry-cli fcli].each do |name|
+      assert_match(/\d+\.\d+\.\d+/, shell_output("#{bin}/#{name} version"))
     end
   end
 end
