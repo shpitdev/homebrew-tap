@@ -28,6 +28,7 @@ class Formula
     def version(*); end
     def revision(*); end
     def license(*); end
+    def depends_on(*); end
     def on_macos; end
     def test; end
   end
@@ -56,7 +57,7 @@ Dir.chdir(stage) { formula.install }
 raise "Install changed archive contents or created extra files" unless contents(formula.libexec) == expected
 
 targets = {
-  "foundry-cli-go" => "go", "foundry-cli" => "go", "fcli" => "go", "foundry-cli-ts" => "ts",
+  "foundry-cli-go" => "go", "foundry-cli" => "ts", "fcli" => "ts", "foundry-cli-ts" => "ts",
 }
 raise "Unexpected public names" unless formula.bin.children.map { |path| path.basename.to_s }.sort == targets.keys.sort
 
