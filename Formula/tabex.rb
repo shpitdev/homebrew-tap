@@ -1,14 +1,14 @@
 class Tabex < Formula
   desc "Tabex CLI for browser session, capture, and page inspection"
   homepage "https://github.com/shpitdev/tabex"
-  version "0.0.59"
+  version "0.0.60"
   license :cannot_represent
   depends_on arch: :arm64
 
   on_macos do
     on_arm do
-      url "https://github.com/shpitdev/pkgbuilds/releases/download/tabex-v0.0.59/tabex_v0.0.59_darwin_arm64.tar.gz"
-      sha256 "f3522494cf530cc8b7bb45b8ec18dc90cb50f73cb3d24263bda3d22b54155673"
+      url "https://github.com/shpitdev/pkgbuilds/releases/download/tabex-v0.0.60/tabex_v0.0.60_darwin_arm64.tar.gz"
+      sha256 "adc8c02e91f609fcd9e275daeae76a8b95849e9c202217c3e2c62091f466e1ef"
     end
   end
 
