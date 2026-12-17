@@ -22,13 +22,13 @@ fi
 
 foundry_formula="${repo_root}/Formula/foundry-cli.rb"
 if [[ -f "${foundry_formula}" ]]; then
-  expected_foundry_version="0.2.36"
-  expected_foundry_arm64_asset_id="877042251"
-  expected_foundry_arm64_basename="foundry-cli_0.2.36_darwin_arm64.tar.gz"
-  expected_foundry_arm64_sha="2b50e2470205ccd1f29edc0a56ab506713fea05e6d3898011be4afc8e00c9eec"
-  expected_foundry_amd64_asset_id="877042250"
-  expected_foundry_amd64_basename="foundry-cli_0.2.36_darwin_amd64.tar.gz"
-  expected_foundry_amd64_sha="d68d3e5a4070fc713e5a8bfc712e3af46525a43f1a4b045265f72daef79f4ee8"
+  expected_foundry_version="0.2.37"
+  expected_foundry_arm64_asset_id="893924220"
+  expected_foundry_arm64_basename="foundry-cli_0.2.37_darwin_arm64.tar.gz"
+  expected_foundry_arm64_sha="b3f88f2df0e0e7eab7eab0ccdf30b95a34d56ef0cd8d8c85691195238c7855e2"
+  expected_foundry_amd64_asset_id="893924243"
+  expected_foundry_amd64_basename="foundry-cli_0.2.37_darwin_amd64.tar.gz"
+  expected_foundry_amd64_sha="101851d3783135ab440e29a1f14ccba002129b266982be32a4b2119e36638187"
 
   grep -q 'class FoundryCli < Formula' "${foundry_formula}"
   grep -q 'using: FoundryCliGitHubReleaseDownloadStrategy' "${foundry_formula}"
