@@ -7,7 +7,11 @@ require "pathname"
 class CurlDownloadStrategy; end
 
 class InstallPath < Pathname
-  def install(sources)
+  def /(other)
+    self.class.new(super)
+  end
+
+  def install(*sources)
     mkpath
     FileUtils.mv(sources, to_s)
   end
@@ -50,22 +54,20 @@ end
 
 formula_path, stage, prefix = ARGV
 load formula_path
-expected = contents(stage)
-expected["bin/foundry-cli-go"] = expected.delete("foundry-cli")
+expected = contents(stage).select { |entry, _| %r{\A(LICENSE|README\.md|bin(/foundry-cli-ts)?|libexec(/cli-ts(/.*)?)?)\z}.match?(entry) }
 formula = FoundryCli.new(prefix)
 Dir.chdir(stage) { formula.install }
-raise "Install changed archive contents or created extra files" unless contents(formula.libexec) == expected
+raise "Install must copy only the license, README, TS CLI and its payload, unchanged" unless contents(formula.libexec) == expected
+raise "Install must include a TS CLI payload" if Dir.glob("libexec/cli-ts/*/launch.cjs", base: formula.libexec).empty?
 
-targets = {
-  "foundry-cli-go" => "go", "foundry-cli" => "ts", "fcli" => "ts", "foundry-cli-ts" => "ts",
-}
-raise "Unexpected public names" unless formula.bin.children.map { |path| path.basename.to_s }.sort == targets.keys.sort
+names = %w[fcli foundry-cli foundry-cli-ts]
+raise "Unexpected public names" unless formula.bin.children.map { |path| path.basename.to_s }.sort == names
 
-targets.each do |name, cli|
+names.each do |name|
   launcher = formula.bin / name
   raise "Missing executable symlink: #{name}" unless launcher.symlink? && launcher.executable?
-  raise "Incorrect executable target: #{name}" unless launcher.realpath == formula.libexec / "bin/foundry-cli-#{cli}"
+  raise "Incorrect executable target: #{name}" unless launcher.realpath == formula.libexec / "bin/foundry-cli-ts"
 
   output, status = Open3.capture2e(launcher.to_s, "version")
-  raise "Installed fixture command failed: #{name}: #{output}" unless status.success? && output == "#{cli} fixture\n"
+  raise "Installed fixture command failed: #{name}: #{output}" unless status.success? && output == "ts fixture\n"
 end

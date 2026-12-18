@@ -52,8 +52,7 @@ verify_release_archive() {
   listing="$(tar -tzf "${archive}")"
 
   local required
-  for required in '^foundry-cli$' '^LICENSE$' '^README\.md$' '^bin/foundry-cli-ts$' \
-    '^libexec/cli-ts/[^/]+/launch\.cjs$' '^libexec/superrepo/[^/]+/main\.mjs$'; do
+  for required in '^LICENSE$' '^README\.md$' '^bin/foundry-cli-ts$' '^libexec/cli-ts/[^/]+/launch\.cjs$'; do
     if ! grep -Eq "${required}" <<<"${listing}"; then
       echo "Release archive ${archive} is missing a required member (${required})." >&2
       return 1
