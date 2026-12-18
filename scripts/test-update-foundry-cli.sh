@@ -105,19 +105,24 @@ make_archive() {
   local layout="$2"
   local omitted="${3:-}"
   local root="${test_root}/archive-root"
-  local members=(foundry-cli LICENSE README.md bin libexec)
+  local members=(LICENSE README.md bin libexec)
 
   rm -rf "${root}"
-  mkdir -p "${root}/bin" "${root}/libexec/cli-ts/1.0.0" "${root}/libexec/superrepo/1.0.0"
-  printf '#!/bin/sh\n[ "$1" = version ] || exit 1\necho "go fixture"\n' > "${root}/foundry-cli"
+  mkdir -p "${root}/bin" "${root}/libexec/cli-ts/1.0.0"
   printf '#!/bin/sh\n[ "$1" = version ] || exit 1\necho "ts fixture"\n' > "${root}/bin/foundry-cli-ts"
-  chmod +x "${root}/foundry-cli" "${root}/bin/foundry-cli-ts"
+  chmod +x "${root}/bin/foundry-cli-ts"
   printf 'TS payload\n' > "${root}/libexec/cli-ts/1.0.0/launch.cjs"
-  printf 'SuperRepo payload\n' > "${root}/libexec/superrepo/1.0.0/main.mjs"
   printf 'proprietary\n' > "${root}/LICENSE"
   printf '# foundry-cli\n' > "${root}/README.md"
+  if [[ "${layout}" != ts-only ]]; then
+    mkdir -p "${root}/libexec/superrepo/1.0.0"
+    printf '#!/bin/sh\necho "go fixture"\n' > "${root}/foundry-cli"
+    chmod +x "${root}/foundry-cli"
+    printf 'SuperRepo payload\n' > "${root}/libexec/superrepo/1.0.0/main.mjs"
+    members+=(foundry-cli)
+  fi
   case "${layout}" in
-    core-only) ;;
+    ts-only|mixed) ;;
     legacy-flat|legacy-nested)
       local template_dir="compute-module-ts"
       if [[ "${layout}" == "legacy-nested" ]]; then
@@ -185,7 +190,7 @@ assert_install() {
   ruby "${repo_root}/scripts/test-install-foundry-cli.rb" "${formula}" "${stage}" "${prefix}"
 }
 
-for layout in core-only legacy-flat legacy-nested; do
+for layout in ts-only mixed legacy-flat legacy-nested; do
   make_archive "${test_root}/archives/${amd64_asset}" "${layout}"
   make_archive "${test_root}/archives/${arm64_asset}" "${layout}"
   set_release_json
@@ -197,16 +202,16 @@ for layout in core-only legacy-flat legacy-nested; do
 done
 
 # Asset validation must not depend on the two architectures sharing a layout.
-for layout in legacy-flat core-only; do
+for layout in legacy-flat ts-only; do
   make_archive "${test_root}/archives/${amd64_asset}" "${layout}"
-  if [[ "${layout}" == "core-only" ]]; then
+  if [[ "${layout}" == "ts-only" ]]; then
     make_archive "${test_root}/archives/${arm64_asset}" legacy-nested
   else
-    make_archive "${test_root}/archives/${arm64_asset}" core-only
+    make_archive "${test_root}/archives/${arm64_asset}" ts-only
   fi
   set_release_json
-  assert_succeeds "mixed core/legacy archives generate a formula" run_updater
-  echo "Passed: mixed layouts with ${layout} amd64"
+  assert_succeeds "differing archive layouts generate a formula" run_updater
+  echo "Passed: differing layouts with ${layout} amd64"
 done
 
 grep -Fq 'version "9.9.9"' "${generated_formula}"
@@ -225,16 +230,16 @@ grep -Fq "expected_foundry_amd64_basename=\"${amd64_asset}\"" "${generated_valid
 grep -Fq "expected_foundry_amd64_sha=\"${amd64_sha}\"" "${generated_validator}"
 
 for asset in "${amd64_asset}" "${arm64_asset}"; do
-  for required_file in foundry-cli LICENSE README.md bin/foundry-cli-ts libexec/cli-ts/1.0.0/launch.cjs libexec/superrepo/1.0.0/main.mjs; do
-    make_archive "${test_root}/archives/${amd64_asset}" core-only
-    make_archive "${test_root}/archives/${arm64_asset}" core-only
-    make_archive "${test_root}/archives/${asset}" core-only "${required_file}"
+  for required_file in LICENSE README.md bin/foundry-cli-ts libexec/cli-ts/1.0.0/launch.cjs; do
+    make_archive "${test_root}/archives/${amd64_asset}" ts-only
+    make_archive "${test_root}/archives/${arm64_asset}" ts-only
+    make_archive "${test_root}/archives/${asset}" ts-only "${required_file}"
     set_release_json
     assert_rejected_without_writes "${asset} missing ${required_file} is rejected"
   done
 
-  make_archive "${test_root}/archives/${amd64_asset}" core-only
-  make_archive "${test_root}/archives/${arm64_asset}" core-only
+  make_archive "${test_root}/archives/${amd64_asset}" ts-only
+  make_archive "${test_root}/archives/${arm64_asset}" ts-only
   set_release_json
   printf 'tampered\n' >> "${test_root}/archives/${asset}"
   assert_rejected_without_writes "${asset} digest mismatch is rejected"

@@ -87,11 +87,11 @@ class FoundryCli < Formula
   end
 
   def install
-    libexec.install Dir["*"]
-    go = libexec/"bin/foundry-cli-go"
+    libexec.install "LICENSE", "README.md"
+    (libexec/"bin").install "bin/foundry-cli-ts"
+    (libexec/"libexec").install "libexec/cli-ts"
     ts = libexec/"bin/foundry-cli-ts"
-    FileUtils.mv libexec/"foundry-cli", go
-    bin.install_symlink go, ts
+    bin.install_symlink ts
     bin.install_symlink ts => "foundry-cli"
     bin.install_symlink ts => "fcli"
   end
@@ -99,8 +99,7 @@ class FoundryCli < Formula
   def caveats
     <<~EOS
       Package-manager installs do not edit your shell config.
-      foundry-cli and fcli run foundry-cli-ts, the TypeScript CLI, which needs Node.js 24.15 or later.
-      The Go CLI is installed beside it as foundry-cli-go.
+      foundry-cli, fcli and foundry-cli-ts run the TypeScript CLI, which needs Node.js 24.15 or later.
 
       To add shell completion in zsh:
         printf '\nsource <(foundry-cli completion --code zsh)\n' >> ~/.zshrc
@@ -111,7 +110,6 @@ class FoundryCli < Formula
   end
 
   test do
-    assert_match version.to_s, shell_output("#{bin}/foundry-cli-go version")
     %w[foundry-cli-ts foundry-cli fcli].each do |name|
       assert_match(/\d+\.\d+\.\d+/, shell_output("#{bin}/#{name} version"))
     end
