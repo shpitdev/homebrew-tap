@@ -44,13 +44,6 @@ if [[ -f "${foundry_formula}" ]]; then
   grep -q 'license :cannot_represent' "${foundry_formula}"
 fi
 
-osyrra_formula="${repo_root}/Formula/osyrra.rb"
-if [[ -f "${osyrra_formula}" ]]; then
-  grep -q 'using: OsyrraGitHubReleaseDownloadStrategy' "${osyrra_formula}"
-  grep -q 'resolved_basename: "osyrra_v' "${osyrra_formula}"
-  grep -q 'url "https://api.github.com/repos/shpitdev/osyrra/releases/assets/' "${osyrra_formula}"
-fi
-
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "${tmpdir}"' EXIT
 

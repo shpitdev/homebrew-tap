@@ -17,7 +17,7 @@ Result:
 - branch and PR creation use the repo `GITHUB_TOKEN`
 - private SHPIT formula refreshes work only if the repo can read `SHPIT_GH_TOKEN`
 - there is no separate publish workflow because the tap repo itself is the distribution surface
-- upstream `foundry-cli`, `tabex`, and `osyrra` release workflows can also trigger this workflow automatically with `gh workflow run version-bumps.yml`; `foundry-cli` may pass `-f foundry_cli_release_tag="${RELEASE_TAG}"` to pin the release being propagated
+- upstream `foundry-cli` and `tabex` release workflows can also trigger this workflow automatically with `gh workflow run version-bumps.yml`; `foundry-cli` may pass `-f foundry_cli_release_tag="${RELEASE_TAG}"` to pin the release being propagated
 
 ## GitHub UI Links
 
@@ -27,7 +27,7 @@ Result:
 
 ## SHPIT_GH_TOKEN
 
-Create the secret (org-level or repo-level) with access to read private releases on `shpitdev/foundry-cli`, `shpitdev/tabex`, and `shpitdev/osyrra`. An org-level secret with `selected` visibility works well if you consume it from multiple repos.
+Create the secret (org-level or repo-level) with access to read private releases on `shpitdev/foundry-cli` and `shpitdev/tabex`. An org-level secret with `selected` visibility works well if you consume it from multiple repos.
 
 Attach it to this repo with:
 
@@ -49,15 +49,11 @@ Store that PAT as the GitHub org secret `SHPIT_WORKFLOW_DISPATCH_TOKEN` with `se
 
 - `shpitdev/foundry-cli`
 - `shpitdev/tabex`
-- `shpitdev/osyrra`
 
 Those producer release workflows run in Depot CI, so GitHub org secrets are not enough on their own. Mirror the same secret into Depot for each producer repo with one of these paths:
 
 ```bash
 cd /home/anandpant/Development/shpitdev/tabex
-depot ci migrate secrets-and-vars -y
-
-cd /home/anandpant/Development/shpitdev/osyrra
 depot ci migrate secrets-and-vars -y
 ```
 
@@ -65,7 +61,6 @@ Or add the Depot secrets directly:
 
 ```bash
 depot ci secrets add SHPIT_WORKFLOW_DISPATCH_TOKEN --repo shpitdev/tabex
-depot ci secrets add SHPIT_WORKFLOW_DISPATCH_TOKEN --repo shpitdev/osyrra
 ```
 
 ## Local Operator Flow
@@ -79,7 +74,7 @@ If you are logged into GitHub locally with `gh auth login`, you can run:
 
 That uses your local GitHub CLI session for private release access.
 
-For local installs, all three SHPIT formulae (`foundry-cli`, `tabex`, and `osyrra`) use the same private-auth path:
+For local installs, both SHPIT formulae (`foundry-cli` and `tabex`) use the same private-auth path:
 
 - they first check `HOMEBREW_GITHUB_API_TOKEN`, `GH_TOKEN`, and `GITHUB_TOKEN`
 - if none of those are set, they fall back to `gh auth token`
@@ -96,16 +91,16 @@ That is intentional. `v0.0.4` is the first stable release that ships the source-
 
 ## Package-Manager Install Behavior
 
-All three current SHPIT formulae use install-side GitHub auth:
+Both current SHPIT formulae use install-side GitHub auth:
 
 - they check `HOMEBREW_GITHUB_API_TOKEN`, `GH_TOKEN`, and `GITHUB_TOKEN`
 - if no standard token env var is present, they fall back to `gh auth token`
 - `SHPIT_GH_TOKEN` remains supported as a final SHPIT automation fallback
 
-`foundry-cli` supports both macOS arm64 and amd64. The other current SHPIT formulae are macOS arm64 only today.
+`foundry-cli` supports both macOS arm64 and amd64. `tabex` is macOS arm64 only today.
 
 ## Recommended Follow-Up
 
 1. Confirm `SHPIT_GH_TOKEN` is attached to this repo.
-2. Validate real `brew install shpitdev/tap/tabex` and `brew install shpitdev/tap/osyrra` flows on a macOS arm64 machine, especially in shells where `SHPIT_GH_TOKEN` may already be exported.
+2. Validate real `brew install shpitdev/tap/tabex` flows on a macOS arm64 machine, especially in shells where `SHPIT_GH_TOKEN` may already be exported.
 3. Keep the package-manager caveats aligned with the upstream installers when shell or setup UX changes.
