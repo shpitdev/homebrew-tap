@@ -9,14 +9,10 @@ fi
 
 if [[ "$1" == "auto" ]]; then
   formulae=(tabex)
-  if [[ -n "${SHPIT_GH_TOKEN:-}" || -z "${GITHUB_ACTIONS:-}" ]]; then
-    formulae+=(osyrra)
-  fi
 elif [[ "$1" == "all" ]]; then
   formulae=(
     foundry-cli
     tabex
-    osyrra
   )
 else
   formulae=("$@")
@@ -36,13 +32,6 @@ for formula in "${formulae[@]}"; do
         "${repo_root}/scripts/update-tabex.sh" --optional
       else
         "${repo_root}/scripts/update-tabex.sh"
-      fi
-      ;;
-    osyrra)
-      if [[ "$1" == "auto" ]]; then
-        "${repo_root}/scripts/update-osyrra.sh" --optional
-      else
-        "${repo_root}/scripts/update-osyrra.sh"
       fi
       ;;
     *)
