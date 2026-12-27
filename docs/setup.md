@@ -1,106 +1,13 @@
-# Setup
+# Tabex formula updates
 
-## Temporary Mode
+In the tap repository’s GitHub Actions settings, allow workflows to create pull requests. The version update workflow uses the built-in `GITHUB_TOKEN` to push the update branch and open a pull request. Validation reads the public release metadata and checks the downloaded archive against its SHA-256 digest.
 
-Use this first.
+The Tabex release workflow uses `SHPIT_WORKFLOW_DISPATCH_TOKEN` in the source repository to trigger workflows in `shpitdev/pkgbuilds` and `shpitdev/homebrew-tap`. Keep that credential in the producer’s CI environment. The tap needs no private release credentials.
 
-1. Create the GitHub repository as `shpitdev/homebrew-tap`.
-2. Push this repo.
-3. In `Settings -> Actions -> General`:
-   - set workflow permissions to `Read and write`
-   - enable `Allow GitHub Actions to create and approve pull requests`
-4. Attach the `SHPIT_GH_TOKEN` secret to `homebrew-tap` so private SHPIT formulae, including `foundry-cli`, can update automatically.
-5. Run the `version-bumps` workflow manually.
-
-Result:
-
-- branch and PR creation use the repo `GITHUB_TOKEN`
-- private SHPIT formula refreshes work only if the repo can read `SHPIT_GH_TOKEN`
-- there is no separate publish workflow because the tap repo itself is the distribution surface
-- upstream `foundry-cli` and `tabex` release workflows can also trigger this workflow automatically with `gh workflow run version-bumps.yml`; `foundry-cli` may pass `-f foundry_cli_release_tag="${RELEASE_TAG}"` to pin the release being propagated
-
-## GitHub UI Links
-
-- create PAT: <https://github.com/settings/personal-access-tokens>
-- review active org PATs: <https://github.com/organizations/shpitdev/settings/personal-access-tokens/active>
-- manage org Actions secrets: <https://github.com/organizations/shpitdev/settings/secrets/actions>
-
-## SHPIT_GH_TOKEN
-
-Create the secret (org-level or repo-level) with access to read private releases on `shpitdev/foundry-cli` and `shpitdev/tabex`. An org-level secret with `selected` visibility works well if you consume it from multiple repos.
-
-Attach it to this repo with:
+If the tap missed a release, confirm that the macOS arm64 archive is available in [the public mirror](https://github.com/shpitdev/pkgbuilds/releases), then run the update manually.
 
 ```bash
-gh secret set SHPIT_GH_TOKEN \
-  --org shpitdev \
-  --repos homebrew-tap \
-  --body "$(gh auth token)"
+gh workflow run version-bumps.yml --repo shpitdev/homebrew-tap --ref main
 ```
 
-## SHPIT_WORKFLOW_DISPATCH_TOKEN
-
-Create a fine-grained PAT that can trigger workflow dispatches in:
-
-- `shpitdev/homebrew-tap`
-- `shpitdev/pkgbuilds`
-
-Store that PAT as the GitHub org secret `SHPIT_WORKFLOW_DISPATCH_TOKEN` with `selected` visibility for these producer repos:
-
-- `shpitdev/foundry-cli`
-- `shpitdev/tabex`
-
-Those producer release workflows run in Depot CI, so GitHub org secrets are not enough on their own. Mirror the same secret into Depot for each producer repo with one of these paths:
-
-```bash
-cd /home/anandpant/Development/shpitdev/tabex
-depot ci migrate secrets-and-vars -y
-```
-
-Or add the Depot secrets directly:
-
-```bash
-depot ci secrets add SHPIT_WORKFLOW_DISPATCH_TOKEN --repo shpitdev/tabex
-```
-
-## Local Operator Flow
-
-If you are logged into GitHub locally with `gh auth login`, you can run:
-
-```bash
-./scripts/update-formulae.sh all
-./scripts/validate-formulae.sh
-```
-
-That uses your local GitHub CLI session for private release access.
-
-For local installs, both SHPIT formulae (`foundry-cli` and `tabex`) use the same private-auth path:
-
-- they first check `HOMEBREW_GITHUB_API_TOKEN`, `GH_TOKEN`, and `GITHUB_TOKEN`
-- if none of those are set, they fall back to `gh auth token`
-- only after that do they check `SHPIT_GH_TOKEN`, so a logged-in local `gh` session wins over an automation token that happens to be exported
-- in headless environments, prefer `HOMEBREW_GITHUB_API_TOKEN="$(gh auth token)" brew install ...`
-
-For `tabex`, the formula caveat currently points users at:
-
-```bash
-tabex setup
-```
-
-That is intentional. `v0.0.4` is the first stable release that ships the source-repo-side `setup` flow, so the tap can now safely point users at the real first-run path instead of a generic help screen.
-
-## Package-Manager Install Behavior
-
-Both current SHPIT formulae use install-side GitHub auth:
-
-- they check `HOMEBREW_GITHUB_API_TOKEN`, `GH_TOKEN`, and `GITHUB_TOKEN`
-- if no standard token env var is present, they fall back to `gh auth token`
-- `SHPIT_GH_TOKEN` remains supported as a final SHPIT automation fallback
-
-`foundry-cli` supports both macOS arm64 and amd64. `tabex` is macOS arm64 only today.
-
-## Recommended Follow-Up
-
-1. Confirm `SHPIT_GH_TOKEN` is attached to this repo.
-2. Validate real `brew install shpitdev/tap/tabex` flows on a macOS arm64 machine, especially in shells where `SHPIT_GH_TOKEN` may already be exported.
-3. Keep the package-manager caveats aligned with the upstream installers when shell or setup UX changes.
+Review the version, archive URL and checksum in the pull request. Once validation passes, merge it to publish the formula.
